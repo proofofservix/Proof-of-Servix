@@ -31,14 +31,28 @@ export default function Form({ senderId }: { senderId: string }) {
     setRecipients(newRecipients)
   }
 
+  // UPDATED: Handle multiple files at once
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (file.size > 10 * 1024 * 1024) {
-      return setError("File must be less than 10MB")
+    const files = e.target.files
+    if (!files || files.length === 0) return
+
+    const newDocuments: DocumentFile[] = []
+    
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i]
+      if (file.size > 10 * 1024 * 1024) {
+        setError(`File "${file.name}" must be less than 10MB`)
+        continue // Skip this file, but keep the others
+      }
+      
+      // Auto-fill the title with the filename, removing the extension
+      const autoTitle = file.name.replace(/\.[^/.]+$/, "")
+      
+      newDocuments.push({ file, title: autoTitle })
     }
-    setDocuments([...documents, { file, title: "" }])
-    e.target.value = "" 
+
+    setDocuments((prev) => [...prev, ...newDocuments])
+    e.target.value = "" // Reset input so they can select the same file again if needed
   }
 
   const handleRemoveFile = (index: number) => {
@@ -113,7 +127,7 @@ export default function Form({ senderId }: { senderId: string }) {
                 <div className="flex-1 w-full">
                   <input 
                     type="text" 
-                    placeholder="Enter document title (e.g., Motion, Exhibit A)" 
+                    placeholder="Enter document title" 
                     required
                     className="w-full p-2 border rounded text-sm"
                     value={doc.title}
@@ -135,11 +149,12 @@ export default function Form({ senderId }: { senderId: string }) {
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
             <input 
               type="file" 
+              multiple // <-- CRITICAL: Allows multiple file selection
               accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               onChange={handleFileUpload} 
             />
-            <p className="font-semibold text-[#4CAF7D]">+ Click to add a file</p>
+            <p className="font-semibold text-[#4CAF7D]">+ Click to add files (you can select multiple)</p>
             <p className="text-xs text-gray-500 mt-1">Max 10MB per file. Add the main document and any supporting files.</p>
           </div>
         </div>
