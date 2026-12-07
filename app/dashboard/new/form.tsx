@@ -125,14 +125,19 @@ export default function Form({ senderId }: { senderId: string }) {
             {documents.map((doc, index) => (
               <div key={index} className="flex flex-col md:flex-row gap-3 items-start md:items-center bg-gray-50 p-3 rounded border">
                 <div className="flex-1 w-full">
-                  <input 
-                    type="text" 
-                    placeholder="Enter document title" 
-                    required
-                    className="w-full p-2 border rounded text-sm"
-                    value={doc.title}
-                    onChange={e => handleDocumentTitleChange(index, e.target.value)}
-                  />
+                  <div className="relative w-full">
+                    <input 
+                      type="text" 
+                      placeholder="Enter document title" 
+                      required
+                      className="w-full p-2 pr-9 border rounded text-sm"
+                      value={doc.title}
+                      onChange={e => handleDocumentTitleChange(index, e.target.value)}
+                    />
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                      ✎
+                    </span>
+                  </div>
                   <p className="text-xs text-gray-500 mt-1 truncate">File: {doc.file.name} ({Math.round(doc.file.size / 1024 / 1024 * 10) / 10} MB)</p>
                 </div>
                 <button 
